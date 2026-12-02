@@ -11,7 +11,7 @@ export const createOrderByCart = async (req, res, next) => {
         const cartItem = await Cart.findOne({ user: userId })
 
         if (!cartItem) {
-            res.status(404).json({
+            return res.status(404).json({
                 success: false,
                 message: "Cart is empty"
             })
@@ -21,7 +21,7 @@ export const createOrderByCart = async (req, res, next) => {
         const items = cartItem.items;
 
         if (!items || items.length === 0) {
-            res.status(404).json({
+            return res.status(404).json({
                 success: false,
                 message: "Cart is empty"
             })
@@ -37,11 +37,19 @@ export const createOrderByCart = async (req, res, next) => {
 
                 const product = await Products.findById(productId)
 
+                if (!product || !product.isActive) {
+                    throw new Error("Product is unavailable");
+                }
+
+                if (product.stock < quantity) {
+                    throw new Error("Insufficient product stock");
+                }
+
                 const { _id, name, price, images } = product;
 
                 const image = images[0];
 
-                subtotal += price;
+                subtotal += price * quantity;
 
                 return {
                     product: _id,
@@ -53,10 +61,9 @@ export const createOrderByCart = async (req, res, next) => {
             })
         )
 
-        const { product, name, price, image, quantity } = productItems;
 
         if (!req.body) {
-            res.status(404).json({
+            return res.status(404).json({
                 success: false,
                 message: "Invalid data"
             })
@@ -95,25 +102,28 @@ export const createOrderByCart = async (req, res, next) => {
         })
 
         //update product stock
-        productItems.map(async (p) => {
-            const productId = p.product;
-            const quantity = p.quantity;
+        await Promise.all(
+            productItems.map(async (p) => {
+                const productId = p.product;
+                const quantity = p.quantity;
 
-            const existingProd = await Products.findById(productId)
+                const existingProd = await Products.findById(productId)
 
-            const updatedQuantity = existingProd.stock - quantity;
+                const updatedQuantity = existingProd.stock - quantity;
 
-            await Products.findByIdAndUpdate(
-                productId,
-                {
-                    $set: {
-                        stock: updatedQuantity
-                    }
-                },
-                { returnDocument: "after", runValidators: true }
-            )
+                await Products.findByIdAndUpdate(
+                    productId,
+                    {
+                        $set: {
+                            stock: updatedQuantity
+                        }
+                    },
+                    { returnDocument: "after", runValidators: true }
+                )
 
-        })
+            })
+        )
+
 
         //clear cart
         await Cart.findOneAndUpdate(
