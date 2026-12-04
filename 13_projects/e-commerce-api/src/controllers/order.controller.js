@@ -355,6 +355,13 @@ export const cancelOrder = async (req, res, next) => {
 //admin - get customers orders
 export const getCustomerOrders = async (req, res, next) => {
     try {
+        const orders = await Order.find({});
+
+        res.status(200).json({
+            success: true,
+            message: "Orders fetched successfully",
+            data: orders
+        })
 
     } catch (err) {
         next(err)
@@ -364,7 +371,29 @@ export const getCustomerOrders = async (req, res, next) => {
 //admin - get single customers order
 export const getCustomerSingleOrder = async (req, res, next) => {
     try {
+        const orderId = req.params.orderId;
 
+        if (!mongoose.isObjectIdOrHexString(orderId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid Order Id"
+            })
+        }
+
+        const order = await Order.findById(orderId)
+
+        if (!order) {
+            return res.status(404).json({
+                success: false,
+                message: "Order not found"
+            })
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Orders fetched successfully",
+            data: order
+        })
     } catch (err) {
         next(err)
     }
@@ -373,6 +402,39 @@ export const getCustomerSingleOrder = async (req, res, next) => {
 //admin - update order status
 export const updateOrderStatus = async (req, res, next) => {
     try {
+        const orderId = req.params.orderId;
+        const { orderStatus } = req.body;
+
+        if(!mongoose.isObjectIdOrHexString(orderId)){
+            return res.status(400).json({
+                success: false,
+                message: "Invalid order id"
+            })
+        }
+
+        const existingOrder = await Order.findById(orderId)
+
+        if(!existingOrder){
+             return res.status(404).json({
+                success: false,
+                message: "Order not found"
+            })
+        }
+
+        const updatedOrder = await Order.findByIdAndUpdate(
+            orderId,
+            {
+                $set: {
+                    orderStatus
+                }
+            }, {returnDocument: "after", runValidators: true}
+        )
+
+        res.status(200).json({
+            success: true,
+            message: "Order status updated successfully",
+            data: updatedOrder
+        })
 
     } catch (err) {
         next(err)

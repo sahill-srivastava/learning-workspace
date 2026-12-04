@@ -20,4 +20,16 @@ export const orderSchemaBuyNow = orderSchema.extend({
     quantity: z.number().int().min(0, "Quantity must be at least 1").max(10, "Maximum quantity is 10")
 })
 
+export const orderStatusSchema = z.object({
+    orderStatus: z.enum([
+        "pending",
+        "confirmed",
+        "out_for_delivery",
+        "processing",
+        "shipped",
+        "delivered",
+        "cancelled"
+    ])
+})
+
 export default orderSchema;
