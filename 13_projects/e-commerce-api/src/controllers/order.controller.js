@@ -3,7 +3,7 @@ import Cart from "../models/Cart.js";
 import Products from "../models/Products.js";
 import Order from "../models/Order.js";
 
-//create order
+//create order by cart
 export const createOrderByCart = async (req, res, next) => {
     try {
         const userId = req.user._id;
@@ -16,7 +16,6 @@ export const createOrderByCart = async (req, res, next) => {
                 message: "Cart is empty"
             })
         }
-
 
         const items = cartItem.items;
 
@@ -147,15 +146,92 @@ export const createOrderByCart = async (req, res, next) => {
     }
 }
 
-//create order
+//create order directly
 export const createOrderByBuyNow = async (req, res, next) => {
     try {
 
+        const userId = req.user._id;
+
+        if (!req.body) {
+            return res.status(404).json({
+                success: false,
+                message: "Invalid data"
+            })
+        }
+
+        const { productId, quantity, shippingAddress, paymentMethod } = req.body;
+
+        const product = await Products.findById(productId);
+
+        if (!product || !product.isActive) {
+            throw new Error("Product is unavailable");
+        }
+
+        if (product.stock < quantity) {
+            throw new Error("Insufficient product stock");
+        }
+
+        // console.log("product :", product)
+        const { name, price, images } = product;
+
+        const image = images[0];
+
+        const items = [{
+            product: productId,
+            name,
+            price,
+            image,
+            quantity
+        }];
+
+
+        const subtotal = price * quantity;
+
+        const shippingCharge = subtotal >= 1000 ? 0 : 50;
+
+        const tax = (12 * subtotal) / 100;
+
+        const totalAmount = subtotal + shippingCharge + tax;
+
+        let orderStatus = "pending";
+
+        if (paymentMethod === "COD") {
+            orderStatus = "confirmed"
+        }
+
+        // //saving order 
+        const order = await Order.create({
+            user: userId,
+            items,
+            shippingAddress,
+            subtotal,
+            shippingCharge,
+            totalAmount,
+            tax,
+            paymentMethod,
+            paymentStatus: "pending",
+            orderStatus
+        })
+
+        // //update product stock
+        const updatedQuantity = product.stock - quantity;
+
+        await Products.findByIdAndUpdate(
+            productId,
+            {
+                $set: {
+                    stock: updatedQuantity
+                }
+            },
+            { returnDocument: "after", runValidators: true }
+        )
 
         res.status(201).json({
             success: true,
-            message: "Hii2"
+            message: "Order successfully created",
+            data: order
         })
+       
 
     } catch (err) {
         next(err)
