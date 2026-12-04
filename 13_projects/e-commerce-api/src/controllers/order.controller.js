@@ -249,17 +249,11 @@ export const createOrderByBuyNow = async (req, res, next) => {
 //get all orders
 export const getAllOrders = async (req, res, next) => {
     try {
+        const userId = req.user._id;
 
-        const orders = await Order.find({})
-
-        if (!orders || orders.length === 0) {
-            return res.status(404).json({
-                success: false,
-                message: "Orders not found"
-            })
-        }
-
-        console.log(orders)
+        const orders = await Order.find({
+            user: userId
+        })
 
         res.status(200).json({
             success: true,
@@ -278,14 +272,17 @@ export const getSingleOrder = async (req, res, next) => {
         const userId = req.user._id;
         const orderId = req.params.orderId;
 
-        if (!mongoose.isObjectIdOrHexString) {
+        if (!mongoose.isObjectIdOrHexString(orderId)) {
             return res.status(401).json({
                 success: false,
                 message: "Invalid Id"
             })
         }
 
-        const order = await Order.findById(orderId);
+        const order = await Order.findOne({
+            _id: orderId,
+            user: userId
+        });
 
         if (!order) {
             return res.status(404).json({
@@ -308,7 +305,48 @@ export const getSingleOrder = async (req, res, next) => {
 //cancel order
 export const cancelOrder = async (req, res, next) => {
     try {
+        const userId = req.user._id;
+        const orderId = req.params.orderId;
 
+        if (!mongoose.isObjectIdOrHexString(orderId)) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid Id"
+            })
+        }
+
+        const existingOrder = await Order.findOne({
+            _id: orderId,
+            user: userId
+        });
+
+        if (!existingOrder) {
+            return res.status(404).json({
+                success: false,
+                message: "Order not found"
+            })
+        }
+
+        if (["shipped", "out_for_delivery", "delivered", "cancelled"].includes(existingOrder.orderStatus)) {
+            return res.status(400).json({
+                success: false,
+                message: "This order cannot be cancelled"
+            });
+        }
+
+        const order = await Order.findByIdAndUpdate(
+            orderId, {
+            $set: {
+                orderStatus: "cancelled"
+            }
+        }, { returnDocument: "after", runValidators: true });
+
+
+        res.status(200).json({
+            success: true,
+            message: "Order cancelled successfully",
+            data: order
+        })
     } catch (err) {
         next(err)
     }
