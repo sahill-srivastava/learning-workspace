@@ -16,4 +16,8 @@ const orderSchema = z.object({
     paymentMethod: z.enum(["COD", "Online"])
 });
 
+export const orderSchemaBuyNow = orderSchema.extend({
+    quantity: z.number().int().min(0, "Quantity must be at least 1").max(10, "Maximum quantity is 10")
+})
+
 export default orderSchema;

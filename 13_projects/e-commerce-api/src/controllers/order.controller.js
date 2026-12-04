@@ -2,6 +2,7 @@ import { success } from "zod";
 import Cart from "../models/Cart.js";
 import Products from "../models/Products.js";
 import Order from "../models/Order.js";
+import mongoose from "mongoose";
 
 //create order by cart
 export const createOrderByCart = async (req, res, next) => {
@@ -161,6 +162,13 @@ export const createOrderByBuyNow = async (req, res, next) => {
 
         const { productId, quantity, shippingAddress, paymentMethod } = req.body;
 
+        if (!mongoose.isObjectIdOrHexString(productId)) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid Id"
+            })
+        }
+
         const product = await Products.findById(productId);
 
         if (!product || !product.isActive) {
@@ -231,7 +239,7 @@ export const createOrderByBuyNow = async (req, res, next) => {
             message: "Order successfully created",
             data: order
         })
-       
+
 
     } catch (err) {
         next(err)
@@ -242,6 +250,23 @@ export const createOrderByBuyNow = async (req, res, next) => {
 export const getAllOrders = async (req, res, next) => {
     try {
 
+        const orders = await Order.find({})
+
+        if (!orders || orders.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Orders not found"
+            })
+        }
+
+        console.log(orders)
+
+        res.status(200).json({
+            success: true,
+            message: "Orders fetched successfully",
+            data: orders
+        })
+
     } catch (err) {
         next(err)
     }
@@ -250,6 +275,30 @@ export const getAllOrders = async (req, res, next) => {
 //get one order
 export const getSingleOrder = async (req, res, next) => {
     try {
+        const userId = req.user._id;
+        const orderId = req.params.orderId;
+
+        if (!mongoose.isObjectIdOrHexString) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid Id"
+            })
+        }
+
+        const order = await Order.findById(orderId);
+
+        if (!order) {
+            return res.status(404).json({
+                success: false,
+                message: "Order not found"
+            })
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Order found successfully",
+            data: order
+        })
 
     } catch (err) {
         next(err)
