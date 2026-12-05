@@ -179,7 +179,6 @@ export const createOrderByBuyNow = async (req, res, next) => {
             throw new Error("Insufficient product stock");
         }
 
-        // console.log("product :", product)
         const { name, price, images } = product;
 
         const image = images[0];
@@ -405,7 +404,7 @@ export const updateOrderStatus = async (req, res, next) => {
         const orderId = req.params.orderId;
         const { orderStatus } = req.body;
 
-        if(!mongoose.isObjectIdOrHexString(orderId)){
+        if (!mongoose.isObjectIdOrHexString(orderId)) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid order id"
@@ -414,8 +413,8 @@ export const updateOrderStatus = async (req, res, next) => {
 
         const existingOrder = await Order.findById(orderId)
 
-        if(!existingOrder){
-             return res.status(404).json({
+        if (!existingOrder) {
+            return res.status(404).json({
                 success: false,
                 message: "Order not found"
             })
@@ -427,7 +426,7 @@ export const updateOrderStatus = async (req, res, next) => {
                 $set: {
                     orderStatus
                 }
-            }, {returnDocument: "after", runValidators: true}
+            }, { returnDocument: "after", runValidators: true }
         )
 
         res.status(200).json({

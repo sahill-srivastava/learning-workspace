@@ -101,7 +101,6 @@ export const updateProfile = async (req, res, next) => {
             })
         }
 
-        console.log("updates : ", updates)
 
         const user = await User.findByIdAndUpdate({ _id: req.user._id }, updates, { returnDocument: "after", runValidators: true })
 
