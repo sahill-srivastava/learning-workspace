@@ -98,3 +98,4 @@ Nov 23 - feeling well
 nov 24 - working on company project
 nov 25 - working on company project
 Dec 2 - working on company project
+Dec 12 - weekend
