@@ -1,9 +1,11 @@
+import Window from "./components/layout/Window";
 
 function App() {
-
   return (
-    <div>hii sahil</div>
+    <>
+    <Window />
+    </>
   )
 }
 
-export default App
+export default App;
