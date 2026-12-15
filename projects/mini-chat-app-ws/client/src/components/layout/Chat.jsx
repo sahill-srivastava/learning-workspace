@@ -7,7 +7,7 @@ const Chat = () => {
     bottomRef.current?.scrollIntoView({ behaviour: "smooth" });
   }, []);
   return (
-    <div className="p-5 max-h-[600px] overflow-y-auto">
+    <div className="p-5 max-h-[600px] overflow-y-auto scrollbar-thin scrollbar-thumb-[#3b6064]">
       <div className="chat flex flex-col gap-5 text-white">
         <div className="flex gap-5 justify-start">
           <div className="w-[50%] bg-[#3b6064] rounded-2xl p-4">
