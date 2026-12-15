@@ -6,6 +6,8 @@ const Chat = () => {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behaviour: "smooth" });
   }, []);
+
+
   return (
     <div className="p-5 max-h-[600px] overflow-y-auto scrollbar-thin scrollbar-thumb-[#3b6064]">
       <div className="chat flex flex-col gap-5 text-white">
