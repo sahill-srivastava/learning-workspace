@@ -9,7 +9,7 @@ const PORT = 3000;
 
 
 const server = http.createServer(app);
-//creating websocket server
+//creating websocket server instance
 const wss = createWebSocketServer(server)
 
 //initialise chat
