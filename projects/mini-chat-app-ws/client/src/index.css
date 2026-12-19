@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@theme {
+     --color-primary: #1b9a58;
+}
+
 @layer base {
 
     body {

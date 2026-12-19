@@ -1,17 +1,95 @@
-import Chat from "./Chat"
-import Navbar from "./Navbar"
-import Sidebar from "./Sidebar"
+import { useEffect, useRef } from "react";
 
-const Window = () => {
+const Window = ({ inputName }) => {
+  const bottomRef = useRef(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behaviour: "smooth" });
+  }, []);
+
   return (
-    <div className="bg-[#144552] rounded-2xl  w-[60%] mx-auto ">
-        <Navbar />
-        <div className="grid grid-cols-[30%_1fr]">
-            <Sidebar />
-            <Chat />
+    <div className="bg-white rounded-2xl mx-auto">
+      {/* Navbar */}
+      <div className="p-5 shadow-lg">
+        <h1 className="text-center text-2xl capitalize">Welcome, {inputName}</h1>
+      </div>
+      {/* Chats*/}
+      <div className="flex flex-col gap-3 p-5 max-h-[400px] overflow-y-auto scrollbar-thin scrollbar-thumb-[#3b6064]">
+        <div className="chat flex flex-col gap-3 text-white">
+          <div className="flex gap-5 justify-start">
+            <div className="w-[50%] bg-black/40 rounded-2xl p-4">
+              Hii Sahil...
+            </div>
+          </div>
+          <div className="flex gap-5 justify-end">
+            <div className="w-[50%] bg-green-800/70 rounded-2xl p-4">
+              Hello Rahul
+            </div>
+          </div>
         </div>
+        <div className="chat flex flex-col gap-3 text-white">
+          <div className="flex gap-5 justify-start">
+            <div className="w-[50%] bg-black/40 rounded-2xl p-4">
+              Hii Sahil...
+            </div>
+          </div>
+          <div className="flex gap-5 justify-end">
+            <div className="w-[50%] bg-green-800/70 rounded-2xl p-4">
+              Hello Rahul
+            </div>
+          </div>
+        </div>
+        <div className="chat flex flex-col gap-3 text-white">
+          <div className="flex gap-5 justify-start">
+            <div className="w-[50%] bg-black/40 rounded-2xl p-4">
+              Hii Sahil...
+            </div>
+          </div>
+          <div className="flex gap-5 justify-end">
+            <div className="w-[50%] bg-green-800/70 rounded-2xl p-4">
+              Hello Rahul
+            </div>
+          </div>
+        </div>
+        <div className="chat flex flex-col gap-3 text-white">
+          <div className="flex gap-5 justify-start">
+            <div className="w-[50%] bg-black/40 rounded-2xl p-4">
+              Hii Sahil...
+            </div>
+          </div>
+          <div className="flex gap-5 justify-end">
+            <div className="w-[50%] bg-green-800/70 rounded-2xl p-4">
+              Hello Rahul
+            </div>
+          </div>
+        </div>
+        <div className="chat flex flex-col gap-3 text-white">
+          <div className="flex gap-5 justify-start">
+            <div className="w-[50%] bg-black/40 rounded-2xl p-4">
+              Hii Sahil...
+            </div>
+          </div>
+          <div className="flex gap-5 justify-end">
+            <div className="w-[50%] bg-green-800/70 rounded-2xl p-4">
+              Hello Rahul
+            </div>
+          </div>
+        </div>
+        <div ref={bottomRef}></div>
+      </div>
+      {/* InputBox */}
+      <div className="w-full p-5 border-t-1 border-zinc-300 text-white  flex gap-2">
+        <input
+          className=" flex-1 px-4 outline-none border border-black/20 rounded-2xl placeholder:text-zinc-300 text-zinc-800 caret-green-700"
+          type="text"
+          placeholder="Type a message..."
+        />
+        <button className="bg-green-600/70 hover:bg-green-400/70 px-8 py-1 rounded-2xl active:scale-95">
+          Send
+        </button>
+      </div>
     </div>
-  )
-}
+  );
+};
 
-export default Window
+export default Window;
