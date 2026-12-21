@@ -1,8 +1,29 @@
 import { useEffect, useRef, useState } from "react";
+import { connectServer } from "../../hooks/useWebsocket";
 
 const Window = ({ inputName }) => {
   const bottomRef = useRef(null);
   const [text, setText] = useState("");
+
+ useEffect(() => {
+    const socket = connectServer();
+
+    socket.addEventListener("open", () => {
+        console.log("Connected to server!");
+    });
+
+    socket.addEventListener("error", (error) => {
+        console.log("WebSocket error:", error);
+    });
+
+    socket.addEventListener("close", (event) => {
+        console.log("Connection closed:", event.code, event.reason);
+    });
+
+    return () => {
+        socket.close();
+    };
+}, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behaviour: "smooth" });
@@ -11,7 +32,7 @@ const Window = ({ inputName }) => {
   const handleSendBtn = () => {
     const trimmed = text.trim();
     // console.log(trimmed)
-  }
+  };
 
   return (
     <div className="bg-white rounded-2xl mx-auto">
@@ -95,8 +116,9 @@ const Window = ({ inputName }) => {
           placeholder="Type a message..."
         />
         <button
-        onClick={handleSendBtn}
-        className="bg-green-600/70 hover:bg-green-400/70 px-8 py-1 rounded-2xl active:scale-95">
+          onClick={handleSendBtn}
+          className="bg-green-600/70 hover:bg-green-400/70 px-8 py-1 rounded-2xl active:scale-95"
+        >
           Send
         </button>
       </div>
