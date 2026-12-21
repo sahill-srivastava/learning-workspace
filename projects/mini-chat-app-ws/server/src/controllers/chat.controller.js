@@ -4,11 +4,25 @@ export const initializeChat = (wss) => {
 
         console.log("Client connected");
 
-        socket.on("message", (message) => {
+        socket.on("message", (data) => {
 
-            console.log("Received:", message.toString());
+            const message = JSON.parse(data.toString())
 
-            socket.send("Hello from the server");
+            if (message.type === "register") {
+                console.log(`${message.username} joined`)
+                socket.username = message.username;
+
+                wss.clients.forEach(client => {
+                    if(client !== socket && client.readyState === WebSocket.OPEN){
+                        client.send(JSON.stringify({
+                            type: "notification",
+                            message: `${socket.username} joined`
+                        }))
+                    }
+                })
+            }
+
+        
 
         });
 
@@ -22,5 +36,5 @@ export const initializeChat = (wss) => {
 
     });
 
-    
+
 }

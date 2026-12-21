@@ -4,26 +4,42 @@ import { connectServer } from "../../hooks/useWebsocket";
 const Window = ({ inputName }) => {
   const bottomRef = useRef(null);
   const [text, setText] = useState("");
+  const socketRef = useRef(null);
+  const [guest, setGuest] = useState("");
 
- useEffect(() => {
-    const socket = connectServer();
+  useEffect(() => {
+    socketRef.current = connectServer();
 
-    socket.addEventListener("open", () => {
-        console.log("Connected to server!");
+    socketRef.current.addEventListener("open", () => {
+      console.log("Connected to server!");
+
+      socketRef.current.send(
+        JSON.stringify({
+          type: "register",
+          username: inputName,
+        }),
+      );
     });
 
-    socket.addEventListener("error", (error) => {
-        console.log("WebSocket error:", error);
+    //Received
+    socketRef.current.addEventListener("message", (event) => {
+      const data = JSON.parse(event.data)
+      setGuest(data.message);
     });
 
-    socket.addEventListener("close", (event) => {
-        console.log("Connection closed:", event.code, event.reason);
+    socketRef.current.addEventListener("error", (error) => {
+      console.log("WebSocket error:", error);
+    });
+
+    socketRef.current.addEventListener("close", (event) => {
+      console.log("Connection closed:", event.code, event.reason);
     });
 
     return () => {
-        socket.close();
+      socketRef.current.close();
+      socketRef.current = null;
     };
-}, []);
+  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behaviour: "smooth" });
@@ -31,7 +47,17 @@ const Window = ({ inputName }) => {
 
   const handleSendBtn = () => {
     const trimmed = text.trim();
-    // console.log(trimmed)
+    console.log("trimmed: ", trimmed);
+
+    socketRef.current.send(
+      JSON.stringify({
+        type: "chat",
+        to: "",
+        text: trimmed,
+      }),
+    );
+
+    setText("");
   };
 
   return (
@@ -41,6 +67,11 @@ const Window = ({ inputName }) => {
         <h1 className="text-center text-2xl capitalize">
           Welcome, {inputName}
         </h1>
+        {guest && (
+          <div className="text-sm text-zinc-400 text-center capitalize">
+            {guest}
+          </div>
+        )}
       </div>
       {/* Chats*/}
       <div className="flex flex-col gap-3 p-5 max-h-[400px] overflow-y-auto scrollbar-thin scrollbar-thumb-[#3b6064]">
