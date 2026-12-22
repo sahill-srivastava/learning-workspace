@@ -4,12 +4,16 @@ import { connectServer } from "../../hooks/useWebsocket";
 const Window = ({ inputName }) => {
   const bottomRef = useRef(null);
   const [text, setText] = useState("");
+  const [inputText, setInputText] = useState("");
   const socketRef = useRef(null);
   const [guest, setGuest] = useState("");
+  const [messages, setMessages] = useState([]);
 
+  //Listening server
   useEffect(() => {
     socketRef.current = connectServer();
 
+    //connecting server
     socketRef.current.addEventListener("open", () => {
       console.log("Connected to server!");
 
@@ -21,16 +25,27 @@ const Window = ({ inputName }) => {
       );
     });
 
-    //Received
+    //Receive messages
     socketRef.current.addEventListener("message", (event) => {
-      const data = JSON.parse(event.data)
-      setGuest(data.message);
+      const data = JSON.parse(event.data);
+      // console.log("data: ", data);
+
+      if (data.type === "notification") {
+        setGuest(data.message);
+        setTimeout(() => setGuest(""), 2000);
+      }
+
+      if (data.type === "chat") {
+        setMessages((prev) => [...prev, data]);
+      }
     });
 
+    //error
     socketRef.current.addEventListener("error", (error) => {
       console.log("WebSocket error:", error);
     });
 
+    //connection close
     socketRef.current.addEventListener("close", (event) => {
       console.log("Connection closed:", event.code, event.reason);
     });
@@ -47,17 +62,23 @@ const Window = ({ inputName }) => {
 
   const handleSendBtn = () => {
     const trimmed = text.trim();
-    console.log("trimmed: ", trimmed);
 
-    socketRef.current.send(
-      JSON.stringify({
+    if (!trimmed) return;
+
+    if (socketRef.current.readyState === WebSocket.OPEN) {
+      const messageData = {
+        id: Date.now(),
         type: "chat",
-        to: "",
+        from: inputName,
         text: trimmed,
-      }),
-    );
+      };
 
-    setText("");
+      socketRef.current.send(JSON.stringify(messageData));
+
+      setMessages((prev) => [...prev, messageData]);
+
+      setText("");
+    }
   };
 
   return (
@@ -76,65 +97,24 @@ const Window = ({ inputName }) => {
       {/* Chats*/}
       <div className="flex flex-col gap-3 p-5 max-h-[400px] overflow-y-auto scrollbar-thin scrollbar-thumb-[#3b6064]">
         <div className="chat flex flex-col gap-3 text-white">
-          <div className="flex gap-5 justify-start">
-            <div className="w-[50%] bg-black/40 rounded-2xl p-4">
-              Hii Sahil...
+          {messages.map((msg) => (
+            <div
+              key={msg.id}
+              className={`flex gap-5 ${
+                msg.from === inputName ? "justify-end" : "justify-start"
+              }`}
+            >
+              <div
+                className={`${msg.from === inputName ? "bg-green-800/70" : "bg-black/40"} w-[50%]  rounded-2xl p-4`}
+              >
+                <div className="text-sm text-amber-300">{msg.from}</div>
+
+                {msg.text}
+              </div>
             </div>
-          </div>
-          <div className="flex gap-5 justify-end">
-            <div className="w-[50%] bg-green-800/70 rounded-2xl p-4">
-              Hello Rahul
-            </div>
-          </div>
+          ))}
         </div>
-        <div className="chat flex flex-col gap-3 text-white">
-          <div className="flex gap-5 justify-start">
-            <div className="w-[50%] bg-black/40 rounded-2xl p-4">
-              Hii Sahil...
-            </div>
-          </div>
-          <div className="flex gap-5 justify-end">
-            <div className="w-[50%] bg-green-800/70 rounded-2xl p-4">
-              Hello Rahul
-            </div>
-          </div>
-        </div>
-        <div className="chat flex flex-col gap-3 text-white">
-          <div className="flex gap-5 justify-start">
-            <div className="w-[50%] bg-black/40 rounded-2xl p-4">
-              Hii Sahil...
-            </div>
-          </div>
-          <div className="flex gap-5 justify-end">
-            <div className="w-[50%] bg-green-800/70 rounded-2xl p-4">
-              Hello Rahul
-            </div>
-          </div>
-        </div>
-        <div className="chat flex flex-col gap-3 text-white">
-          <div className="flex gap-5 justify-start">
-            <div className="w-[50%] bg-black/40 rounded-2xl p-4">
-              Hii Sahil...
-            </div>
-          </div>
-          <div className="flex gap-5 justify-end">
-            <div className="w-[50%] bg-green-800/70 rounded-2xl p-4">
-              Hello Rahul
-            </div>
-          </div>
-        </div>
-        <div className="chat flex flex-col gap-3 text-white">
-          <div className="flex gap-5 justify-start">
-            <div className="w-[50%] bg-black/40 rounded-2xl p-4">
-              Hii Sahil...
-            </div>
-          </div>
-          <div className="flex gap-5 justify-end">
-            <div className="w-[50%] bg-green-800/70 rounded-2xl p-4">
-              Hello Rahul
-            </div>
-          </div>
-        </div>
+
         <div ref={bottomRef}></div>
       </div>
       {/* InputBox */}

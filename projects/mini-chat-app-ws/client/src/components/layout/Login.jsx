@@ -1,6 +1,7 @@
 const Login = ({ setIsLogin, inputName, setInputName }) => {
   const handleClick = () => {
     const trimmed = inputName.trim();
+    if(!trimmed) return;
     setInputName(trimmed);
     setIsLogin(true);
   };

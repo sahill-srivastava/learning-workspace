@@ -7,13 +7,16 @@ export const initializeChat = (wss) => {
         socket.on("message", (data) => {
 
             const message = JSON.parse(data.toString())
+            // console.log("message :", message)
+            socket.username = message.username;
 
+
+            //send user notification
             if (message.type === "register") {
-                console.log(`${message.username} joined`)
-                socket.username = message.username;
+                // console.log(`${message.username} joined`)
 
                 wss.clients.forEach(client => {
-                    if(client !== socket && client.readyState === WebSocket.OPEN){
+                    if (client !== socket && client.readyState === WebSocket.OPEN) {
                         client.send(JSON.stringify({
                             type: "notification",
                             message: `${socket.username} joined`
@@ -22,7 +25,17 @@ export const initializeChat = (wss) => {
                 })
             }
 
-        
+            //send text message
+            if (message.type === "chat") {
+
+                wss.clients.forEach(client => {
+                    if (client !== socket && client.readyState === WebSocket.OPEN) {
+                        client.send(JSON.stringify(message))
+                    }
+                })
+            }
+
+
 
         });
 
