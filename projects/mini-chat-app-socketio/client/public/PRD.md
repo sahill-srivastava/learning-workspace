@@ -1,11 +1,12 @@
 # Socket.IO Playground
-## Product Requirements Document (PRD) & Implementation Roadmap
+## Product Requirements Document (PRD) & Implementation Guide
 
-**Version:** 1.0  
-**Project Type:** Technical Learning Project  
-**Primary Technology:** Socket.IO  
+**Version:** 2.0  
+**Project Type:** Learning Project  
+**Application Type:** Mini Real-Time Group Chat  
 **Frontend:** React.js  
-**Backend:** Node.js + Express.js
+**Backend:** Node.js + Express.js  
+**Real-Time Communication:** Socket.IO
 
 ---
 
@@ -13,45 +14,39 @@
 
 ## 1.1 Introduction
 
-Socket.IO Playground is a technical learning project designed to understand and experiment with the Socket.IO library.
+Socket.IO Playground is a mini real-time group chat application developed to understand and practically implement the fundamental concepts of the Socket.IO library.
 
-The project will provide a simple environment where different Socket.IO functionalities can be implemented and tested independently.
+The application will allow multiple users to connect, exchange messages, and communicate through different chat rooms.
 
-Instead of building a complete production-level chat application, the objective is to explore the library's core concepts through small practical implementations.
+The primary purpose is not to build a production-level messaging platform but to learn Socket.IO through a practical application.
 
-The playground will serve as a foundation for developing a portfolio-worthy real-time chat application in the future.
+Instead of implementing Socket.IO concepts independently, each concept will be introduced through an actual application feature.
 
 ## 1.2 Project Objectives
 
-The primary objectives are:
-
 1. Understand Socket.IO client-server architecture.
-2. Establish bidirectional communication between clients and servers.
+2. Establish real-time bidirectional communication.
 3. Understand event-based communication.
-4. Learn how to emit and listen to custom events.
-5. Understand broadcasting mechanisms.
-6. Experiment with Socket.IO rooms.
-7. Understand namespaces.
-8. Implement connection and disconnection handling.
-9. Understand acknowledgements.
+4. Implement message sending and receiving.
+5. Understand broadcasting.
+6. Implement room-based communication.
+7. Understand acknowledgements.
+8. Handle connection and disconnection events.
+9. Understand automatic reconnection.
 10. Explore Socket.IO middleware.
-11. Understand automatic reconnection.
-12. Learn how Socket.IO handles multiple connected clients.
+11. Understand namespaces.
+12. Learn how multiple clients communicate through one Socket.IO server.
 
 ## 1.3 Project Philosophy
 
-This project should prioritize learning over application complexity.
-
-Implementation guidelines:
-
-- Build small experiments instead of large features.
-- Keep the architecture simple.
-- Avoid unnecessary database integration.
-- Avoid implementing authentication initially.
-- Use multiple browser tabs to test communication.
-- Experiment with different event behaviours.
-- Document observations and learnings.
-- Move to the next concept only after understanding the current one.
+- Build a working mini application.
+- Learn one Socket.IO concept at a time.
+- Keep the application architecture simple.
+- Avoid unnecessary dependencies.
+- Avoid database integration initially.
+- Focus on understanding the behaviour of Socket.IO events.
+- Test communication using multiple browser tabs.
+- Document important concepts and observations.
 
 ---
 
@@ -74,7 +69,6 @@ Implementation guidelines:
 
 - VS Code
 - Browser Developer Tools
-- Postman (for HTTP testing)
 - Git and GitHub
 - npm
 
@@ -85,8 +79,8 @@ Implementation guidelines:
 - express
 - socket.io
 - cors
-- nodemon
 - dotenv
+- nodemon
 
 ### Frontend
 
@@ -100,406 +94,564 @@ Implementation guidelines:
 
 # 3. Project Scope
 
-The playground will contain independent experiments covering important Socket.IO concepts.
+## 3.1 Features Included
 
-## 3.1 Features and Experiments
+| Feature | Priority |
+|---|---|
+| Username entry | High |
+| Socket connection | High |
+| Connection status | High |
+| Real-time messaging | High |
+| Message broadcasting | High |
+| Multiple chat rooms | High |
+| Join and leave rooms | High |
+| Message acknowledgements | High |
+| Disconnection handling | High |
+| Automatic reconnection | High |
+| Basic error handling | High |
+| Socket middleware experiment | Medium |
+| Namespaces experiment | Low |
 
-| Module | Experiment | Priority |
-|---|---|---|
-| 01 | Basic Socket Connection | High |
-| 02 | Events and Messaging | High |
-| 03 | Broadcasting | High |
-| 04 | Rooms | High |
-| 05 | Acknowledgements | High |
-| 06 | Connection Lifecycle | High |
-| 07 | Automatic Reconnection | High |
-| 08 | Middleware | High |
-| 09 | Namespaces | Medium |
-| 10 | Volatile Events | Medium |
+## 3.2 Features Excluded
 
-Each experiment should have a separate implementation and a clear learning objective.
-
-## 3.2 Out of Scope
-
-The following are not required:
+The following features are outside the scope of this learning project:
 
 - User registration and login.
 - JWT authentication.
 - MongoDB integration.
-- Persistent messages.
-- One-to-one chat application.
-- Production-level UI.
-- File sharing.
-- Message read receipts.
+- Persistent message history.
+- One-to-one private messaging.
+- File and image sharing.
+- Message editing and deletion.
+- Read receipts.
+- Push notifications.
 - Redis integration.
-- Deployment and horizontal scaling.
+- Production-level deployment and scaling.
 
-These belong to the future portfolio chat application.
+Messages and user information will be maintained in server memory for the duration of the server process.
 
----
-
-# 4. Application Architecture
-
-The application will follow a basic client-server architecture.
-
-## 4.1 Architecture Overview
-
-React Client → Socket.IO Client → Socket.IO Server → Event Handler
-
-The Socket.IO server will manage incoming connections, listen for events, process event data, and communicate with connected clients.
-
-Multiple React clients should be able to connect to the same server.
-
-## 4.2 Application Flow
-
-1. Start the Node.js backend.
-2. Initialize the Express application.
-3. Create an HTTP server.
-4. Attach Socket.IO to the HTTP server.
-5. Start the React application.
-6. Initialize the Socket.IO client.
-7. Establish a connection with the backend.
-8. Server receives the connection event.
-9. Client and server exchange custom events.
-10. Server handles incoming events.
-11. Server sends responses or broadcasts events.
-12. Clients receive the events and update their interfaces.
+This means that restarting the server will clear the chat data.
 
 ---
 
-# 5. Project Structure
+# 4. Application Flow
 
-Keep the structure minimal.
+## 4.1 User Entry Flow
 
-## 5.1 Recommended Folder Structure
+1. User opens the application.
+2. Application displays a username input.
+3. User enters a display name.
+4. User connects to the Socket.IO server.
+5. Server receives the connection.
+6. Server identifies the client through its socket connection.
+7. User enters the chat interface.
 
-```text
-socketio-playground/
-│
-├── client/
-│   │
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── ConnectionStatus.jsx
-│   │   │   ├── MessageInput.jsx
-│   │   │   └── MessageList.jsx
-│   │   │
-│   │   ├── pages/
-│   │   │   ├── Connection.jsx
-│   │   │   ├── Events.jsx
-│   │   │   ├── Broadcasting.jsx
-│   │   │   ├── Rooms.jsx
-│   │   │   └── Acknowledgements.jsx
-│   │   │
-│   │   ├── socket/
-│   │   │   └── socket.js
-│   │   │
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   │
-│   ├── .env
-│   └── package.json
-│
-├── server/
-│   │
-│   ├── src/
-│   │   ├── config/
-│   │   │   └── socket.js
-│   │   │
-│   │   ├── handlers/
-│   │   │   ├── connection.handler.js
-│   │   │   ├── message.handler.js
-│   │   │   ├── room.handler.js
-│   │   │   └── acknowledgement.handler.js
-│   │   │
-│   │   ├── middleware/
-│   │   │   └── socket.middleware.js
-│   │   │
-│   │   ├── app.js
-│   │   └── server.js
-│   │
-│   ├── .env
-│   └── package.json
-│
-├── README.md
-└── .gitignore
+For this learning project, the username is only a display identity. It is not a secure authentication mechanism.
+
+## 4.2 Connection Flow
+
+1. React initializes the Socket.IO client.
+2. Client establishes a connection with the server.
+3. Server receives the connection event.
+4. Server generates or receives a socket ID.
+5. Connection status is updated on the frontend.
+6. User can now participate in chat communication.
+
+## 4.3 Messaging Flow
+
+1. User enters a message.
+2. User clicks Send.
+3. Client emits a `send_message` event.
+4. Server receives the event.
+5. Server processes the message.
+6. Server broadcasts the message to connected clients.
+7. Clients receive the `new_message` event.
+8. Frontend updates the message list.
+
+## 4.4 Broadcasting Flow
+
+1. Multiple clients connect to the server.
+2. One client sends a message.
+3. Server receives the message.
+4. Server broadcasts it using `io.emit()`.
+5. All connected clients receive the message.
+
+Experiment with excluding the sender using `socket.broadcast.emit()`.
+
+## 4.5 Room Communication Flow
+
+1. User selects a room.
+2. Client emits a `join_room` event.
+3. Server receives the requested room ID.
+4. Server joins the socket to that room.
+5. Server confirms room membership.
+6. User sends a room message.
+7. Server broadcasts the message to the selected room.
+8. Only members of that room receive the message.
+
+## 4.6 Disconnection Flow
+
+1. User closes the browser or disconnects manually.
+2. Socket.IO detects the disconnection.
+3. Server executes the `disconnect` listener.
+4. Server logs the disconnected socket ID.
+5. Remaining clients can be notified of the user's departure.
+
+## 4.7 Reconnection Flow
+
+1. Client loses its connection.
+2. Frontend displays disconnected status.
+3. Socket.IO attempts to reconnect automatically.
+4. Server accepts the new connection.
+5. Frontend updates connection status.
+6. User can resume communication.
+
+Note that a reconnection generally creates a new socket ID. The application should rejoin the previously selected room after reconnecting.
+
+---
+
+# 5. Application UI Requirements
+
+The application should have one primary chat interface rather than separate experiment dashboards.
+
+## 5.1 Username Entry
+
+Display:
+
+- Application name.
+- Username input.
+- Connect button.
+- Basic validation.
+
+## 5.2 Chat Interface
+
+The main interface should contain three sections.
+
+### A. Sidebar
+
+- Application name.
+- Current username.
+- Available chat rooms.
+- Connection status.
+- Disconnect button.
+
+### B. Chat Header
+
+- Selected room name.
+- Room information.
+- Number of connected participants, if implemented.
+
+### C. Chat Window
+
+- Message list.
+- Sender name.
+- Message content.
+- Message timestamp.
+- Message input.
+- Send button.
+
+## 5.3 Connection Status
+
+Display the current connection state:
+
+- Connecting.
+- Connected.
+- Disconnected.
+- Reconnecting.
+
+---
+
+# 6. Socket.IO Event Architecture
+
+Use consistent event names throughout the application.
+
+## 6.1 Client-to-Server Events
+
+| Event | Purpose |
+|---|---|
+| `join_chat` | Register the user's display identity |
+| `send_message` | Send a message |
+| `join_room` | Join a chat room |
+| `leave_room` | Leave a chat room |
+| `disconnect` | Automatically handled by Socket.IO |
+
+## 6.2 Server-to-Client Events
+
+| Event | Purpose |
+|---|---|
+| `new_message` | Receive a message |
+| `user_joined` | Notify users about a new participant |
+| `user_left` | Notify users about a departing participant |
+| `room_joined` | Confirm successful room membership |
+| `room_left` | Confirm successful room departure |
+| `error` | Notify clients about application errors |
+
+## 6.3 Acknowledgement-Based Communication
+
+Use acknowledgements for selected operations, especially sending messages and joining rooms.
+
+Example conceptual event:
+
+```js
+socket.emit("send_message", payload, (response) => {
+    console.log(response);
+});
 ```
 
-## 5.2 Folder Responsibilities
+The server should invoke the acknowledgement callback after processing the operation.
 
-### Client
+The acknowledgement response should communicate success or failure.
 
-**components/**
+---
 
-Reusable UI components for displaying connection status, messages, and inputs.
+# 7. Recommended Project Structure
 
-**pages/**
+Keep the project structure minimal and modular.
 
-Separate screens or experiment interfaces for different Socket.IO concepts.
+## 7.1 Backend
 
-**socket/**
+```text
+server/
+│
+├── src/
+│   │
+│   ├── config/
+│   │   └── socket.js
+│   │
+│   ├── controllers/
+│   │   ├── connection.controller.js
+│   │   ├── message.controller.js
+│   │   └── room.controller.js
+│   │
+│   ├── middleware/
+│   │   └── socket.middleware.js
+│   │
+│   ├── app.js
+│   └── server.js
+│
+├── .env
+├── .gitignore
+└── package.json
+```
 
-Contains the Socket.IO client initialization.
+### Folder Responsibilities
 
-### Server
+**config/socket.js**
 
-**config/**
+- Initialize the Socket.IO server.
+- Configure Socket.IO options.
+- Return the Socket.IO instance.
 
-Socket.IO server initialization and configuration.
+**controllers/connection.controller.js**
 
-**handlers/**
+- Handle new client connections.
+- Register message and room controllers.
+- Handle disconnections.
+- Track basic connection information.
 
-Separate event handlers for different experiments.
+**controllers/message.controller.js**
 
-**middleware/**
+- Register message events.
+- Receive messages.
+- Process message payloads.
+- Broadcast messages.
+- Implement message acknowledgements.
 
-Middleware implementations for exploring Socket.IO connection authentication and event handling.
+**controllers/room.controller.js**
+
+- Register room events.
+- Join rooms.
+- Leave rooms.
+- Broadcast room-specific messages when appropriate.
+
+**middleware/socket.middleware.js**
+
+- Explore Socket.IO middleware.
+- Validate connection handshake information.
+- Experiment with accepting and rejecting connections.
 
 **app.js**
 
-Express application configuration.
+- Initialize Express.
+- Configure basic middleware.
 
 **server.js**
 
-HTTP server creation and application startup.
+- Create the HTTP server.
+- Initialize Socket.IO.
+- Register the connection controller.
+- Start the server.
+
+## 7.2 Frontend
+
+```text
+client/
+│
+├── src/
+│   │
+│   ├── components/
+│   │   ├── ConnectionStatus.jsx
+│   │   ├── ChatSidebar.jsx
+│   │   ├── ChatHeader.jsx
+│   │   ├── MessageInput.jsx
+│   │   └── MessageList.jsx
+│   │
+│   ├── pages/
+│   │   ├── Username.jsx
+│   │   └── Chat.jsx
+│   │
+│   ├── socket/
+│   │   └── socket.js
+│   │
+│   ├── App.jsx
+│   └── main.jsx
+│
+├── .env
+├── .gitignore
+└── package.json
+```
+
+### Frontend Responsibilities
+
+**components/**
+
+Contains reusable UI elements for the chat application.
+
+**pages/Username.jsx**
+
+Handles username entry before entering the chat.
+
+**pages/Chat.jsx**
+
+Contains the main chat interface and selected room.
+
+**socket/socket.js**
+
+Creates and exports the shared Socket.IO client instance.
+
+**App.jsx**
+
+Manages the application layout and navigation between username entry and chat.
+
+**main.jsx**
+
+Initializes the React application.
+
+Important: Use a single shared Socket.IO client instance rather than creating independent connections inside individual components.
 
 ---
 
-# 6. Implementation Requirements
+# 8. Implementation Roadmap
 
-## Module 01 — Basic Socket Connection
+The application should be implemented incrementally.
+
+Each phase introduces a new Socket.IO concept and builds upon the previous phase.
+
+## Phase 1 — Initial Setup and Connection
 
 ### Objective
 
-Understand how a Socket.IO client establishes a connection with the Socket.IO server.
+Understand how Socket.IO establishes a client-server connection.
 
-### Implementation
+### Implementation Tasks
 
-1. Install Socket.IO on the backend.
-2. Install Socket.IO Client on the frontend.
-3. Create an Express application.
-4. Create an HTTP server.
-5. Attach Socket.IO to the HTTP server.
-6. Initialize the client connection.
-7. Listen for the connection event.
-8. Listen for the disconnect event.
+1. Initialize the React frontend.
+2. Initialize the Node.js backend.
+3. Install Express and Socket.IO.
+4. Install Socket.IO Client.
+5. Create the Express application.
+6. Create the HTTP server.
+7. Attach Socket.IO to the HTTP server.
+8. Initialize the Socket.IO client.
+9. Establish the connection.
+10. Listen for the connection event.
+11. Listen for the disconnection event.
 
-### Important Concepts
+### Socket.IO Concepts
 
-- Server initialization.
-- Client initialization.
-- `connection`
-- `disconnect`
-- `socket.id`
+- `Server`
 - `io`
 - `socket`
+- `io.on("connection")`
+- `socket.id`
+- `disconnect`
+- `disconnecting`
+- `socket.disconnect()`
 
 ### Expected Result
 
-The frontend should successfully connect to the backend, and the server should log the connection and disconnection of clients.
+React successfully connects to the Socket.IO server, and connection/disconnection information is visible.
 
 ---
 
-## Module 02 — Events and Messaging
+## Phase 2 — Basic Real-Time Messaging
 
 ### Objective
 
-Understand event-based communication between clients and servers.
+Understand event-based communication.
 
-### Implementation
+### Implementation Tasks
 
-1. Create a message input.
-2. Create a Send button.
-3. Emit a custom event from the client.
-4. Listen for that event on the server.
-5. Process the received message.
-6. Emit a response event from the server.
-7. Listen for the response on the client.
-8. Display the received message.
+1. Create the username entry interface.
+2. Create the chat interface.
+3. Implement message input.
+4. Implement the Send button.
+5. Emit a message event from the client.
+6. Listen for the event on the server.
+7. Process the received payload.
+8. Send a response to the client.
+9. Display received messages.
 
-### Important Concepts
+### Socket.IO Concepts
 
 - `socket.emit()`
 - `socket.on()`
-- Custom event names.
+- Custom events.
 - Event payloads.
 - Event listeners.
 - Bidirectional communication.
 
 ### Expected Result
 
-A client should be able to send a message to the server and receive a response.
+Two connected browser clients can exchange messages through the Socket.IO server.
 
 ---
 
-## Module 03 — Broadcasting
+## Phase 3 — Broadcasting
 
 ### Objective
 
-Understand how the server communicates with multiple connected clients.
+Understand how multiple clients communicate through broadcasting.
 
-### Implementation
+### Implementation Tasks
 
 1. Open multiple browser tabs.
-2. Connect each browser to the same Socket.IO server.
+2. Connect all clients to the same server.
 3. Send a message from one client.
-4. Receive the message on the server.
-5. Broadcast the message to connected clients.
-6. Test different broadcasting methods.
+4. Broadcast the message to all clients.
+5. Experiment with excluding the sender.
+6. Compare different broadcasting methods.
 
-### Important Concepts
+### Socket.IO Concepts
 
 - `io.emit()`
 - `socket.emit()`
 - `socket.broadcast.emit()`
 - Broadcasting to all clients.
-- Excluding the sender.
 
 ### Expected Result
 
-Multiple clients should receive broadcast messages according to the selected broadcasting method.
+All intended connected clients receive broadcast messages.
 
 ---
 
-## Module 04 — Rooms
+## Phase 4 — Room Management
 
 ### Objective
 
-Understand how Socket.IO groups connected clients into logical communication channels.
+Understand room-based communication.
 
-### Implementation
+### Implementation Tasks
 
-1. Create two or more room identifiers.
-2. Allow clients to select a room.
-3. Emit a join-room event.
-4. Join the socket to the selected room on the server.
-5. Send messages to a specific room.
-6. Implement leaving a room.
+1. Create multiple room identifiers.
+2. Display available rooms in the sidebar.
+3. Allow users to select rooms.
+4. Implement joining a room.
+5. Implement leaving a room.
+6. Broadcast messages to a selected room.
 7. Test communication between different rooms.
 
-### Important Concepts
+### Socket.IO Concepts
 
 - `socket.join()`
 - `socket.leave()`
 - `io.to()`
 - `socket.to()`
 - `socket.rooms`
-- Room-based broadcasting.
 
 ### Expected Result
 
-Clients belonging to the same room should receive room-specific messages without receiving messages from unrelated rooms.
+Users can communicate in separate rooms without receiving messages from unrelated rooms.
 
 ---
 
-## Module 05 — Acknowledgements
+## Phase 5 — Acknowledgements
 
 ### Objective
 
 Understand how Socket.IO confirms that an event has been processed.
 
-### Implementation
+### Implementation Tasks
 
-1. Client emits a message event.
-2. Client provides an acknowledgement callback.
-3. Server receives the event.
-4. Server processes the event.
-5. Server invokes the acknowledgement callback.
-6. Client receives the acknowledgement response.
-7. Display the operation status.
+1. Add acknowledgement callbacks to message events.
+2. Process messages on the server.
+3. Return success responses.
+4. Return failure responses.
+5. Display message operation status.
+6. Experiment with acknowledgement timeouts.
 
-### Important Concepts
+### Socket.IO Concepts
 
 - Callback acknowledgements.
 - Acknowledgement payloads.
+- `socket.timeout()`.
 - Event confirmation.
-- Timeout handling.
 
 ### Expected Result
 
-The client should receive a response confirming whether the server successfully processed the requested event.
+The sender receives confirmation of successful or failed message processing.
 
 ---
 
-## Module 06 — Connection Lifecycle
+## Phase 6 — Connection Management and Reconnection
 
 ### Objective
 
-Understand the different stages of a socket connection.
+Understand how Socket.IO manages connection lifecycle.
 
-### Implementation
+### Implementation Tasks
 
-1. Establish a socket connection.
-2. Monitor the connection event.
-3. Display the socket ID.
-4. Monitor the disconnect event.
-5. Display the connection status.
-6. Test manual disconnection.
-7. Observe server-side connection information.
+1. Display the connection status.
+2. Handle manual disconnection.
+3. Handle unexpected disconnection.
+4. Experiment with automatic reconnection.
+5. Stop and restart the backend.
+6. Observe reconnection behaviour.
+7. Rejoin the previously selected room after reconnecting.
 
-### Important Concepts
+### Socket.IO Concepts
 
 - `connect`
 - `disconnect`
 - `disconnecting`
 - `socket.connected`
-- `socket.id`
-- `io.engine.clientsCount`
-
-### Expected Result
-
-The application should correctly display and log connection and disconnection states.
-
----
-
-## Module 07 — Automatic Reconnection
-
-### Objective
-
-Understand how Socket.IO handles unexpected network interruptions.
-
-### Implementation
-
-1. Establish a client-server connection.
-2. Disconnect the network or stop the server.
-3. Observe the connection failure.
-4. Restore the network or restart the server.
-5. Observe automatic reconnection attempts.
-6. Listen for successful reconnection.
-7. Display the updated connection status.
-
-### Important Concepts
-
-- Automatic reconnection.
 - Reconnection attempts.
 - Reconnection delay.
-- Connection timeout.
 - Connection recovery.
-- Reconnection events.
 
 ### Expected Result
 
-The client should attempt to reconnect when the connection is interrupted, according to its configured reconnection settings.
+The application correctly displays connection status and can reconnect after interruptions.
 
 ---
 
-## Module 08 — Socket.IO Middleware
+## Phase 7 — Middleware
 
 ### Objective
 
-Understand how middleware can process or validate socket connections.
+Understand Socket.IO middleware.
 
-### Implementation
+### Implementation Tasks
 
-1. Create a Socket.IO middleware.
-2. Attach the middleware to the server.
-3. Pass custom handshake information from the client.
-4. Access the handshake data on the server.
-5. Validate the provided information.
-6. Allow or reject the connection.
-7. Handle authentication errors.
+1. Create Socket.IO middleware.
+2. Pass username or custom metadata during the handshake.
+3. Access handshake information on the server.
+4. Validate the information.
+5. Allow valid connections.
+6. Reject invalid connections.
+7. Handle connection errors.
 
-### Important Concepts
+### Socket.IO Concepts
 
 - `io.use()`
 - `socket.handshake`
@@ -509,263 +661,121 @@ Understand how middleware can process or validate socket connections.
 
 ### Expected Result
 
-The server should accept or reject socket connections according to the middleware validation logic.
+The server can validate connection information before accepting a client.
+
+Note: This is an educational validation exercise, not secure user authentication.
 
 ---
 
-## Module 09 — Namespaces
+## Phase 8 — Advanced Exploration
 
-### Objective
+After completing the main chat application, experiment with:
 
-Understand how Socket.IO separates communication into different logical channels.
+### Namespaces
 
-### Implementation
+- Create a custom namespace.
+- Connect clients to different namespaces.
+- Register namespace-specific events.
+- Understand namespace isolation.
 
-1. Create a custom namespace.
-2. Connect a client to the default namespace.
-3. Connect another client to the custom namespace.
-4. Register event handlers for each namespace.
-5. Exchange messages within each namespace.
-6. Observe namespace isolation.
+### Volatile Events
 
-### Important Concepts
+- Implement volatile event emission.
+- Compare regular and volatile events.
+- Understand when delivery of every event is unnecessary.
 
-- Default namespace.
-- Custom namespaces.
-- `io.of()`
-- Namespace-specific connections.
-- Namespace-specific event handlers.
+These are learning exercises and do not need to become permanent features in the mini chat interface.
 
 ### Expected Result
 
-Clients connected to different namespaces should communicate through their respective namespace channels.
+Understand additional Socket.IO functionality beyond the core chat implementation.
 
 ---
 
-## Module 10 — Volatile Events
+# 9. Testing Strategy
 
-### Objective
+Use multiple browser tabs with different usernames.
 
-Understand events where receiving every message is not essential.
-
-### Implementation
-
-1. Create a simple event that sends frequently updated information.
-2. Use a volatile event.
-3. Test the event while the client is disconnected or not writable.
-4. Observe the delivery behaviour.
-5. Compare it with regular event emission.
-
-### Important Concepts
-
-- `socket.volatile.emit()`
-- Volatile events.
-- Event delivery behaviour.
-- Real-time transient data.
-
-### Expected Result
-
-Understand when volatile events are useful, such as cursor movement or rapidly changing status information.
-
----
-
-# 7. Development Roadmap
-
-Follow the roadmap sequentially.
-
-## Phase 1 — Environment Setup
-
-Tasks:
-
-- Initialize React with Vite.
-- Initialize Node.js project.
-- Install Express.
-- Install Socket.IO.
-- Install Socket.IO Client.
-- Configure CORS.
-- Create the HTTP server.
-- Attach Socket.IO.
-- Establish the first connection.
-
-**Milestone:** Successful client-server connection.
-
-## Phase 2 — Event Communication
-
-Tasks:
-
-- Create custom events.
-- Emit events from the client.
-- Listen for events on the server.
-- Emit responses from the server.
-- Listen for server events on the client.
-- Experiment with event payloads.
-
-**Milestone:** Successful bidirectional messaging.
-
-## Phase 3 — Broadcasting
-
-Tasks:
-
-- Connect multiple clients.
-- Experiment with `io.emit()`.
-- Experiment with `socket.emit()`.
-- Experiment with `socket.broadcast.emit()`.
-- Compare the behaviour.
-
-**Milestone:** Understand communication between multiple clients.
-
-## Phase 4 — Room Management
-
-Tasks:
-
-- Create room identifiers.
-- Implement joining rooms.
-- Implement leaving rooms.
-- Broadcast to individual rooms.
-- Test room isolation.
-
-**Milestone:** Successful room-based communication.
-
-## Phase 5 — Acknowledgements
-
-Tasks:
-
-- Implement callback acknowledgements.
-- Return success responses.
-- Return failure responses.
-- Implement acknowledgement timeouts.
-
-**Milestone:** Understand event confirmation.
-
-## Phase 6 — Connection Management
-
-Tasks:
-
-- Monitor connection status.
-- Handle disconnections.
-- Experiment with automatic reconnection.
-- Test network interruptions.
-- Explore connection recovery.
-
-**Milestone:** Understand connection lifecycle management.
-
-## Phase 7 — Advanced Concepts
-
-Tasks:
-
-- Implement middleware.
-- Explore namespaces.
-- Experiment with volatile events.
-- Compare the behaviour of different communication methods.
-
-**Milestone:** Understand the additional Socket.IO capabilities.
-
-## Phase 8 — Documentation and Review
-
-Tasks:
-
-- Review each experiment.
-- Document important concepts.
-- Record implementation observations.
-- Clean up unused code.
-- Update README.md.
-- Prepare the project for GitHub.
-
-**Milestone:** Complete Socket.IO learning playground.
-
----
-
-# 8. Testing Strategy
-
-Test every experiment independently.
-
-| Test | Expected Behaviour |
+| Test Case | Expected Result |
 |---|---|
-| Connect client | Server receives connection |
-| Disconnect client | Server receives disconnect |
-| Emit custom event | Server receives payload |
-| Server response | Client receives response |
-| Broadcast message | All intended clients receive it |
-| Join room | Client joins selected room |
-| Room message | Only intended room members receive it |
-| Leave room | Client leaves selected room |
-| Acknowledgement | Client receives confirmation |
-| Stop server | Client detects connection failure |
-| Restart server | Client attempts reconnection |
-| Invalid middleware data | Connection is rejected |
-| Separate namespaces | Events remain namespace-specific |
-| Volatile event | Understand conditional delivery behaviour |
-
----
-
-# 9. Learning Documentation
-
-Create a README.md file and document each experiment.
-
-Use this format:
-
-## Experiment Name
-
-**Objective:** What are you trying to understand?
-
-**Concept:** Which Socket.IO concept is involved?
-
-**Implementation:** How did you implement it?
-
-**Observation:** What happened during testing?
-
-**Conclusion:** What did you learn?
-
-**Difference:** How does this behaviour compare with native WebSocket (`ws`)?
-
-This documentation will help reinforce your understanding and become a useful reference when building the portfolio application.
+| Connect a client | Server detects connection |
+| Enter username | Display identity is associated with socket |
+| Send message | Server receives message |
+| Broadcast message | Intended clients receive it |
+| Join a room | Client joins selected room |
+| Send room message | Only room members receive it |
+| Leave room | Client leaves the selected room |
+| Send message with acknowledgement | Sender receives confirmation |
+| Disconnect client | Server detects disconnection |
+| Reconnect client | Client establishes a new connection |
+| Rejoin room | Client can resume room communication |
+| Invalid middleware information | Connection is rejected |
 
 ---
 
 # 10. Project Completion Criteria
 
-The playground will be considered complete when:
+The mini chat application will be considered complete when:
 
-- Basic Socket.IO connection works.
-- Client and server can exchange custom events.
-- Multiple clients can communicate.
-- Broadcasting methods are understood.
-- Room-based communication works.
-- Acknowledgements are implemented.
-- Connection and disconnection events are handled.
+- Multiple clients can connect.
+- Users can enter display names.
+- Clients can exchange messages in real time.
+- Broadcasting works correctly.
+- Room-based messaging works.
+- Users can join and leave rooms.
+- Acknowledgements work.
+- Connection and disconnection are handled.
 - Automatic reconnection is tested.
-- Middleware is implemented.
-- Namespaces are understood.
-- Volatile events are explored.
-- Every experiment is documented.
+- Middleware is understood and implemented.
+- Important Socket.IO concepts are documented.
 
 ---
 
-# 11. Next Project
+# 11. Learning Documentation
 
-After completing Socket.IO Playground, move to the next project:
+Maintain a README.md file to record your learning.
 
-**Real-Time Chat Application — Portfolio Project**
+For each major concept, document:
 
-The next project will apply the concepts learned here to build a complete application.
+**Concept:** What Socket.IO functionality did you learn?
 
-It will introduce:
+**Purpose:** Why does this functionality exist?
 
-- Authentication and authorization.
+**Implementation:** How did you implement it?
+
+**Observation:** What happened during testing?
+
+**Comparison:** How is this different from native WebSocket (`ws`)?
+
+**Conclusion:** What did you understand?
+
+---
+
+# 12. Future Project — Portfolio Chat Application
+
+After completing Socket.IO Playground, build a separate portfolio-worthy real-time messaging application.
+
+The future project can introduce:
+
+- User registration and authentication.
 - One-to-one messaging.
-- Group messaging.
+- Advanced group management.
 - MongoDB message persistence.
 - Online/offline presence.
 - Typing indicators.
 - Message delivery and read receipts.
-- Production-oriented error handling.
+- Image and file sharing.
+- Redis adapter and scaling.
+- Production deployment.
 
-The Socket.IO Playground should remain a learning reference rather than becoming a production application.
+The current learning project should remain intentionally lightweight.
 
 ---
 
-# Final Project Goal
+# Final Goal
 
-Develop a practical understanding of Socket.IO by experimenting with its core features, testing their behaviour, and documenting the implementation.
+Build a functional mini group chat application while learning Socket.IO fundamentals through practical implementation.
 
-The ultimate objective is to become comfortable enough with Socket.IO to independently design and implement a real-time communication application.
+By the end of this project, you should be comfortable establishing socket connections, managing events, broadcasting messages, working with rooms, handling acknowledgements, and managing connection lifecycle.
+
+The ultimate outcome is to gain enough practical understanding to independently build a more complete real-time chat application for your development portfolio.
