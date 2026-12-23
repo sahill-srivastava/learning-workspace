@@ -1,4 +1,28 @@
+import { useEffect, useRef } from "react";
+import { connectServer } from "../socket/socket";
+
 const ChatWindow = () => {
+  const bottomRef = useRef(null);
+
+  //connection & Listening
+  useEffect(() => {
+    const socket = connectServer();
+
+    socket.on("connect", () => {
+        console.log("Connected", socket.id);
+    })
+
+    return () => {
+        socket.disconnect();
+    }
+  }, [])
+
+  //scroll
+  useEffect(() => {
+    bottomRef.current.scrollIntoView({
+      behaviour: "smooth",
+    });
+  }, []);
   return (
     <div className="w-full max-h-[550px] h-[500px]  flex flex-col">
       {/* Chats */}
@@ -87,12 +111,14 @@ const ChatWindow = () => {
             </div>
           </div>
         </div>
+        <div ref={bottomRef}></div>
       </div>
 
       {/* Input box */}
       <div className="w-full flex gap-4 p-6  border-t-1 border-black/10">
         <input
-          className="flex-1 border border-black/10 rounded-2xl px-2.5 py-1"
+          className="flex-1 border border-black/10 rounded-2xl px-4 py-1 focus:outline-none"
+          placeholder="Type message here..."
           type="text"
         />
         <button className="px-6 py-1 rounded bg-green-900 text-white active:scale-95">
