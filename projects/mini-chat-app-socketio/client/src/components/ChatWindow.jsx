@@ -1,21 +1,9 @@
 import { useEffect, useRef } from "react";
-import { connectServer } from "../socket/socket";
 
 const ChatWindow = () => {
   const bottomRef = useRef(null);
 
-  //connection & Listening
-  useEffect(() => {
-    const socket = connectServer();
 
-    socket.on("connect", () => {
-        console.log("Connected", socket.id);
-    })
-
-    return () => {
-        socket.disconnect();
-    }
-  }, [])
 
   //scroll
   useEffect(() => {
@@ -27,7 +15,7 @@ const ChatWindow = () => {
     <div className="w-full max-h-[550px] h-[500px]  flex flex-col">
       {/* Chats */}
       <div className="chat-container flex-1 p-6 overflow-y-scroll scrollbar-thumb-green-900">
-        <div className="chat flex flex-col gap-2">
+        {/* <div className="chat flex flex-col gap-2">
           <div className="flex items-center justify-start">
             <div className="w-[50%] bg-green-500/20 rounded-2xl p-2.5">
               Hii adfdd
@@ -110,7 +98,7 @@ const ChatWindow = () => {
               Hii tinku
             </div>
           </div>
-        </div>
+        </div> */}
         <div ref={bottomRef}></div>
       </div>
 
