@@ -2,6 +2,10 @@ import { io } from "../server.js";
 
 let users = [];
 
+let conversations = [];
+
+let messages = [];
+
 export const usersController = (socket) => {
 
     socket.on("join-user", (registeredUser) => {
@@ -23,6 +27,31 @@ export const usersController = (socket) => {
         io.emit("active-users", users)
 
 
+    })
+
+    socket.on("send-private-message", (msgBody) => {
+
+        console.log("users: ", users)
+        console.log("msgBody: ", msgBody)
+        //convos
+        const {from, to} = msgBody;
+        
+        const conversationBody = {
+            id: Date.now(),
+            type: "private",
+            participants: [from, to]
+        }
+
+        conversations.push(conversationBody);
+
+        //messages
+        const conversationId = conversationBody.id;
+        messages = {...msgBody, conversationId}
+        console.log("messages:", messages)
+        const existingUser = users.find(user => user.username === msgBody.to)
+        socket.emit("new-message", messages);
+        io.to(existingUser.socketId).emit("new-message", messages)
+        
     })
 
     socket.on("disconnect", (reason) => {

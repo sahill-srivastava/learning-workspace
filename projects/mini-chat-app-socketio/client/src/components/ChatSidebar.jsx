@@ -1,6 +1,9 @@
-import { Link } from "react-router-dom";
-
-const ChatSidebar = ({ activeUsers, setIsUserClicked }) => {
+const ChatSidebar = ({ activeUsers, setIsUserClicked, setGuest }) => {
+  const handleClick = (u) => {
+    setIsUserClicked(true);
+    setGuest(u.username);
+    // console.log(u)
+  };
   // console.log("activeUser: ", activeUsers);
   return (
     <div className="bg-green-900/80 text-white p-2">
@@ -9,13 +12,13 @@ const ChatSidebar = ({ activeUsers, setIsUserClicked }) => {
         {activeUsers?.length > 0 &&
           activeUsers.map((u) => {
             return (
-                <li
+              <li
                 key={u.id}
-                onClick={() => setIsUserClicked(true)}
-                  className="w-full p-2.5 text-lg hover:bg-green-900/20 rounded-lg"
-                >
-                  {u.username}
-                </li>
+                onClick={() => handleClick(u)}
+                className="w-full p-2.5 text-lg hover:bg-green-900/20 rounded-lg"
+              >
+                {u.username}
+              </li>
             );
           })}
       </ul>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ChatSidebar from "./ChatSidebar";
 import ChatWindow from "./ChatWindow";
 import Navbar from "./Navbar";
@@ -6,19 +6,33 @@ import { connectServer } from "../socket/socket";
 import WelcomeChat from "./WelcomeChat";
 
 const Window = ({ registeredUser }) => {
+  const [messages, setMessages] = useState([]);
   const [activeUsers, setActiveUsers] = useState([]);
+  const [guest, setGuest] = useState("");
   const [isUserClicked, setIsUserClicked] = useState(false);
+  const socketRef = useRef(null);
 
+  const chatWindowProps = {
+    socketRef,
+    guest,
+    registeredUser,
+    messages,
+  };
+
+  useEffect(() => {
+    console.log("messages: ", messages)
+  }, [messages])
+  
   //connection & Listening
   useEffect(() => {
-    const socket = connectServer();
+    socketRef.current = connectServer();
 
-    socket.on("connect", () => {
-      console.log("Connected", socket.id);
-      socket.emit("join-user", registeredUser);
+    socketRef.current.on("connect", () => {
+      console.log("Connected", socketRef.current.id);
+      socketRef.current.emit("join-user", registeredUser);
     });
 
-    socket.on("active-users", (users) => {
+    socketRef.current.on("active-users", (users) => {
       // console.log("active userss:", users)
       const updatedUser = users.filter(
         (user) => user.username !== registeredUser,
@@ -27,8 +41,17 @@ const Window = ({ registeredUser }) => {
       setActiveUsers(updatedUser);
     });
 
+    socketRef.current.on("new-message", (messages) => {
+      console.log("messages received: ", messages);
+      setMessages((prev) => [...prev, messages]);
+      // setIsUserClicked(true)
+    });
+
     return () => {
-      socket.disconnect();
+      socketRef.current.off("connect");
+      socketRef.current.off("active-users");
+      socketRef.current.disconnect();
+      socketRef.current = null;
     };
   }, []);
 
@@ -36,8 +59,16 @@ const Window = ({ registeredUser }) => {
     <div className="bg-white min-w-[50%]">
       <Navbar registeredUser={registeredUser} />
       <div className="grid grid-cols-[30%_1fr]">
-        <ChatSidebar activeUsers={activeUsers} setIsUserClicked={setIsUserClicked} />
-        {isUserClicked ? <ChatWindow  /> : <WelcomeChat registeredUser={registeredUser} />}
+        <ChatSidebar
+          activeUsers={activeUsers}
+          setIsUserClicked={setIsUserClicked}
+          setGuest={setGuest}
+        />
+        {isUserClicked ? (
+          <ChatWindow {...chatWindowProps} />
+        ) : (
+          <WelcomeChat registeredUser={registeredUser} />
+        )}
       </div>
     </div>
   );
