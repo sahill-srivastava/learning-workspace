@@ -1,8 +1,23 @@
-const ChatSidebar = ({ activeUsers, setIsUserClicked, setGuest }) => {
+
+const ChatSidebar = ({
+  activeUsers,
+  setIsUserClicked,
+  setGuest,
+  socketRef,
+  registeredUser,
+}) => {
+  // const hasClicked = useRef(false);
+
   const handleClick = (u) => {
     setIsUserClicked(true);
     setGuest(u.username);
-    // console.log(u)
+    // console.log(u);
+
+    const convBody = {
+      type: "private",
+      participants: [registeredUser, u.username],
+    };
+    socketRef.current.emit("join-conversation", convBody);
   };
   // console.log("activeUser: ", activeUsers);
   return (

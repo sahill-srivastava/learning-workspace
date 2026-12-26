@@ -7,22 +7,34 @@ import WelcomeChat from "./WelcomeChat";
 
 const Window = ({ registeredUser }) => {
   const [messages, setMessages] = useState([]);
+  const [selectedConversationId, setSelectedConversationId] = useState(null);
   const [activeUsers, setActiveUsers] = useState([]);
   const [guest, setGuest] = useState("");
   const [isUserClicked, setIsUserClicked] = useState(false);
   const socketRef = useRef(null);
+
+
 
   const chatWindowProps = {
     socketRef,
     guest,
     registeredUser,
     messages,
+    selectedConversationId,
+  };
+
+  const chatSidebarProps = {
+    activeUsers,
+    setIsUserClicked,
+    setGuest,
+    socketRef,
+    registeredUser,
   };
 
   useEffect(() => {
-    console.log("messages: ", messages)
-  }, [messages])
-  
+    console.log("messages: ", messages);
+  }, [messages]);
+
   //connection & Listening
   useEffect(() => {
     socketRef.current = connectServer();
@@ -47,6 +59,11 @@ const Window = ({ registeredUser }) => {
       // setIsUserClicked(true)
     });
 
+    socketRef.current.on("conversation-loaded", (convos) => {
+      console.log("convos:", convos);
+      setSelectedConversationId(convos.id);
+    });
+
     return () => {
       socketRef.current.off("connect");
       socketRef.current.off("active-users");
@@ -59,11 +76,7 @@ const Window = ({ registeredUser }) => {
     <div className="bg-white min-w-[50%]">
       <Navbar registeredUser={registeredUser} />
       <div className="grid grid-cols-[30%_1fr]">
-        <ChatSidebar
-          activeUsers={activeUsers}
-          setIsUserClicked={setIsUserClicked}
-          setGuest={setGuest}
-        />
+        <ChatSidebar {...chatSidebarProps} />
         {isUserClicked ? (
           <ChatWindow {...chatWindowProps} />
         ) : (

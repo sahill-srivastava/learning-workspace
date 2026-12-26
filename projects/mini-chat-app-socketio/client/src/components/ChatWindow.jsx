@@ -5,10 +5,16 @@ const ChatWindow = ({
   guest,
   registeredUser,
   messages,
-  
+  selectedConversationId,
 }) => {
   const [text, setText] = useState("");
   const bottomRef = useRef(null);
+
+  const currentMessages = messages.filter(
+    (message) => message.conversationId === selectedConversationId,
+  );
+
+  console.log("currentmessage:", currentMessages)
 
   const handleSendBtn = () => {
     // console.log(text);
@@ -52,23 +58,29 @@ const ChatWindow = ({
             </div>
           </div>
         </div> */}
-        {messages.length > 0  && messages.map((m) => {
-          return (
-            <div key={m.id} className="chat flex flex-col gap-2">
-              {/* <div className="flex items-center justify-start">
+        {currentMessages.length > 0 &&
+          currentMessages.map((m) => {
+            // console.log("m:", m)
+            return (
+              <div key={m.id} className="chat flex flex-col gap-2">
+                {/* <div className="flex items-center justify-start">
                 <div className="w-[50%] bg-green-500/20 rounded-2xl p-2.5">
                   Hii nakul
                 </div>
               </div> */}
 
-              <div className={`w-full flex items-center ${m.from === registeredUser ? "justify-end" : "justify-start"}`}>
-                <div className={`w-[50%] ${m.from === registeredUser ? "bg-green-500/80" : "bg-green-500/20"} rounded-2xl p-2.5`}>
-                 {m.message}
+                <div
+                  className={`w-full flex items-center ${m.from === registeredUser ? "justify-end" : "justify-start"}`}
+                >
+                  <div
+                    className={`w-[50%] ${m.from === registeredUser ? "bg-green-500/80" : "bg-green-500/20"} rounded-2xl p-2.5`}
+                  >
+                    {m.message}
+                  </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
 
         <div ref={bottomRef}></div>
       </div>
