@@ -9,11 +9,10 @@ const Window = ({ registeredUser }) => {
   const [messages, setMessages] = useState([]);
   const [selectedConversationId, setSelectedConversationId] = useState(null);
   const [activeUsers, setActiveUsers] = useState([]);
+  const [isUserPresent, setIsUserPresent] = useState(false);
   const [guest, setGuest] = useState("");
   const [isUserClicked, setIsUserClicked] = useState(false);
   const socketRef = useRef(null);
-
-
 
   const chatWindowProps = {
     socketRef,
@@ -31,36 +30,31 @@ const Window = ({ registeredUser }) => {
     registeredUser,
   };
 
-  useEffect(() => {
-    console.log("messages: ", messages);
-  }, [messages]);
-
   //connection & Listening
   useEffect(() => {
     socketRef.current = connectServer();
 
     socketRef.current.on("connect", () => {
-      console.log("Connected", socketRef.current.id);
       socketRef.current.emit("join-user", registeredUser);
     });
 
     socketRef.current.on("active-users", (users) => {
-      // console.log("active userss:", users)
+      const userPresent = users.find((u) => u.username === registeredUser);
+
+      if (!userPresent) return;
+      setIsUserPresent(true);
+
       const updatedUser = users.filter(
         (user) => user.username !== registeredUser,
       );
-      // console.log("updated users:", updatedUser)
       setActiveUsers(updatedUser);
     });
 
     socketRef.current.on("new-message", (messages) => {
-      console.log("messages received: ", messages);
       setMessages((prev) => [...prev, messages]);
-      // setIsUserClicked(true)
     });
 
     socketRef.current.on("conversation-loaded", (convos) => {
-      console.log("convos:", convos);
       setSelectedConversationId(convos.id);
     });
 
@@ -77,7 +71,7 @@ const Window = ({ registeredUser }) => {
       <Navbar registeredUser={registeredUser} />
       <div className="grid grid-cols-[30%_1fr]">
         <ChatSidebar {...chatSidebarProps} />
-        {isUserClicked ? (
+        {isUserClicked && isUserPresent ? (
           <ChatWindow {...chatWindowProps} />
         ) : (
           <WelcomeChat registeredUser={registeredUser} />
