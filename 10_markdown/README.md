@@ -102,3 +102,4 @@ Dec 12 - weekend
 Dec 13 - back to work
 Dec 18 - movie break
 Dec 27 - posting content
+Dec 31 - Bye 2026!
